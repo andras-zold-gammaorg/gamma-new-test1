@@ -1,0 +1,29 @@
+---
+import CircuitLines from './CircuitLines.astro';
+interface Props {
+  title: string;
+  lead?: string;
+  crumbs?: { label: string; href?: string }[];
+}
+const { title, lead, crumbs } = Astro.props;
+---
+
+<section class="page-hero glow-r">
+  <CircuitLines position="tl" width={300} />
+  <div class="wrap" data-enter>
+    {
+      crumbs && crumbs.length > 0 && (
+        <nav aria-label="Breadcrumb">
+          <ol class="breadcrumb">
+            {crumbs.map((c) => (
+              <li>{c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+    <h1>{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
+  </div>
+</section>

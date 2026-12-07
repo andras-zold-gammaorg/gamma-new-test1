@@ -1,0 +1,178 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import Accordion from '../components/Accordion.astro';
+import LineIcon from '../components/LineIcon.astro';
+import Icon from '../components/Icon.astro';
+import { alt, routes, type Lang } from '../i18n/routes';
+import { useT } from '../i18n/ui';
+import { servicesFaq, faqJsonLd } from '../data/faq';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const hu = lang === 'hu';
+
+const lines = [
+  { name: 'IT Security', icon: 'security', href: routes.itsec[lang] },
+  { name: 'Research', icon: 'research', href: routes.research[lang] },
+  { name: 'Software', icon: 'software', href: routes.software[lang] },
+  { name: 'Recruitment', icon: 'recruitment', href: routes.recruitment[lang] },
+] as const;
+const groups = servicesFaq[lang];
+---
+
+<Base
+  lang={lang}
+  title={hu ? 'Szolgáltatásaink – IT Security, Research, Software, Recruitment' : 'Our services – IT Security, Research, Software, Recruitment'}
+  description={hu
+    ? 'Ismerd meg a Gammaorg négy üzletágát: IT security (penetrációs tesztelés, etikus hackelés, IT biztonsági tanácsadás), research, egyedi szoftverfejlesztés és recruitment.'
+    : 'Discover Gammaorg’s four business lines: IT security (penetration testing, ethical hacking, IT security consulting), research, custom software development and recruitment.'}
+  keywords={hu
+    ? 'IT security, penetrációs tesztelés, etikus hacker szolgáltatás, IT biztonsági tanácsadás, egyedi szoftverfejlesztés, vállalati szoftverfejlesztés'
+    : 'IT security, penetration testing, ethical hacking services, IT security consulting, custom software development'}
+  alternates={alt('services')}
+  current="services"
+  jsonLd={[faqJsonLd(groups.flatMap((g) => g.items))]}
+>
+  <PageHero
+    title={hu ? 'Szolgáltatásaink' : 'Our services'}
+    lead={hu
+      ? 'Négy üzletágunkon keresztül segítjük a vállalatok biztonságos működését. Válaszd ki a téged érdeklő területet, és ismerd meg részletesen, kinek és miben segítünk.'
+      : 'Through our four business lines we help companies operate securely. Choose the area you are interested in to learn whom we help and how.'}
+  />
+
+  <section class="section section--tight" aria-label={hu ? 'Üzletágaink' : 'Our business lines'}>
+    <div class="wrap">
+      <ul class="lines">
+        {
+          lines.map((l) => (
+            <li class="line card">
+              <h2>{l.name}</h2>
+              <div class="icon">
+                <LineIcon name={l.icon} />
+              </div>
+              <a class="btn btn--ghost" href={l.href} aria-label={`${t('common.details')} – ${l.name}`}>
+                {t('common.details')} <Icon name="arrow" class="arrow" size={18} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section glow-r" id="gyik" aria-labelledby="sfaq-title">
+    <div class="wrap">
+      <SectionTitle
+        title={t('faq.title')}
+        id="sfaq-title"
+        lead={hu ? 'Válogass témák szerint a leggyakoribb kérdések között.' : 'Browse the most common questions by topic.'}
+      />
+      <nav class="topics" aria-label={hu ? 'Témák' : 'Topics'}>
+        {groups.map((g) => <a href={`#${g.id}`}>{g.title}</a>)}
+      </nav>
+      {
+        groups.map((g) => (
+          <div class="group" id={g.id}>
+            <h3>{g.title}</h3>
+            <Accordion items={g.items} />
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lines {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(14px, 2vw, 24px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding-block: 32px;
+    border-color: rgb(235 77 33 / 0.4);
+    background: linear-gradient(180deg, rgb(235 77 33 / 0.1), rgb(255 255 255 / 0.02));
+    transition:
+      transform 0.25s var(--ease),
+      border-color 0.25s;
+  }
+  .line:hover {
+    transform: translateY(-2px);
+    border-color: var(--orange);
+  }
+  .line h2 {
+    margin: 0;
+    color: var(--orange);
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 140px;
+    height: 140px;
+    border-radius: 24px;
+    background: radial-gradient(circle, rgb(235 77 33 / 0.18), transparent 70%);
+    color: var(--orange);
+  }
+  .line .btn {
+    margin-top: auto;
+    min-width: 150px;
+  }
+  .topics {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 40px;
+  }
+  .topics a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--pill);
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+    text-decoration: none;
+    transition:
+      border-color 0.2s,
+      color 0.2s,
+      background-color 0.2s;
+  }
+  .topics a:hover {
+    border-color: var(--orange);
+    color: var(--white);
+    background: rgb(235 77 33 / 0.1);
+  }
+  .group + .group {
+    margin-top: 48px;
+  }
+  .group h3 {
+    margin-bottom: 20px;
+    font-size: 1.375rem;
+  }
+  @media (max-width: 960px) {
+    .lines {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 520px) {
+    .lines {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

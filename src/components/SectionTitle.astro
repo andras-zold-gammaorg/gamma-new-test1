@@ -1,0 +1,15 @@
+---
+interface Props {
+  title: string;
+  lead?: string;
+  as?: 'h1' | 'h2';
+  id?: string;
+}
+const { title, lead, as: Tag = 'h2', id } = Astro.props;
+---
+
+<div class="section-title">
+  <Tag id={id}>{title}</Tag>
+  {lead && <p>{lead}</p>}
+  <slot />
+</div>

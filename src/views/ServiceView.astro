@@ -1,0 +1,177 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CircuitLines from '../components/CircuitLines.astro';
+import Icon from '../components/Icon.astro';
+import { routes, serviceUrl, type Lang } from '../i18n/routes';
+import { useT } from '../i18n/ui';
+import { getService, getServices, type Service } from '../data/services';
+
+interface Props {
+  lang: Lang;
+  service: Service;
+}
+const { lang, service: s } = Astro.props;
+const t = useT(lang);
+const hu = lang === 'hu';
+const other: Lang = hu ? 'en' : 'hu';
+const otherSvc = getService(other, s.id)!;
+const alternates = { [lang]: serviceUrl(lang, s.slug), [other]: serviceUrl(other, otherSvc.slug) } as Record<Lang, string>;
+const quoteHref = `${routes.quote[lang]}?service=${s.id}`;
+
+const all = getServices(lang);
+const idx = all.findIndex((x) => x.id === s.id);
+const prev = all[(idx - 1 + all.length) % all.length];
+const next = all[(idx + 1) % all.length];
+
+const serviceLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: s.title,
+  description: s.seoDescription,
+  serviceType: 'IT security',
+  provider: { '@type': 'Organization', name: 'Gammaorg Zrt.' },
+  areaServed: { '@type': 'Country', name: 'Hungary' },
+};
+---
+
+<Base
+  lang={lang}
+  title={s.seoTitle}
+  description={s.seoDescription}
+  alternates={alternates}
+  current="services"
+  jsonLd={[serviceLd]}
+>
+  <PageHero
+    title={s.title}
+    lead={s.lead}
+    crumbs={[
+      { label: t('nav.services'), href: routes.services[lang] },
+      { label: 'IT Security', href: routes.itsec[lang] },
+      { label: s.title },
+    ]}
+  />
+
+  <section class="section section--tight">
+    <CircuitLines position="tr" width={260} />
+    <div class="wrap wrap--narrow">
+      <article class="card card--light detail">
+        {s.intro.map((p) => <p>{p}</p>)}
+        {
+          s.sections.map((sec) => (
+            <section class="block">
+              {sec.title && <h2>{sec.title}</h2>}
+              {sec.text?.map((p) => <p>{p}</p>)}
+              {sec.items && sec.items.length > 0 && (
+                <ul class="list">
+                  {sec.items.map((i) => (
+                    <li>{i}</li>
+                  ))}
+                </ul>
+              )}
+              {sec.after?.map((p) => <p>{p}</p>)}
+            </section>
+          ))
+        }
+        <div class="cta">
+          <a class="btn btn--lg" href={quoteHref}>{s.cta} <Icon name="arrow" class="arrow" /></a>
+        </div>
+      </article>
+
+      <nav class="pager" aria-label={hu ? 'További szolgáltatások' : 'More services'}>
+        <a href={serviceUrl(lang, prev.slug)} class="pg">
+          <Icon name="arrow-left" size={18} />
+          <span><small>{t('common.prev')}</small>{prev.title}</span>
+        </a>
+        <a href={serviceUrl(lang, next.slug)} class="pg pg--next">
+          <span><small>{t('common.next')}</small>{next.title}</span>
+          <Icon name="arrow" size={18} />
+        </a>
+      </nav>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .detail {
+    padding: clamp(24px, 4vw, 48px);
+  }
+  .detail > p:first-child {
+    color: var(--ink);
+    font-size: 1.0625rem;
+  }
+  .block {
+    margin-top: 28px;
+  }
+  .block h2 {
+    margin: 0 0 14px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-align: left;
+  }
+  .detail :global(.list li) {
+    color: var(--ink-muted);
+  }
+  .cta {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid var(--card-line);
+  }
+  .cta .btn {
+    white-space: normal;
+    max-width: 100%;
+  }
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 32px;
+  }
+  .pg {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 72px;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--white);
+    text-decoration: none;
+    transition:
+      border-color 0.2s,
+      transform 0.2s var(--ease);
+  }
+  .pg:hover {
+    border-color: var(--orange);
+    transform: translateY(-2px);
+  }
+  .pg span {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.35;
+    font-weight: 500;
+  }
+  .pg small {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+  .pg--next {
+    justify-content: flex-end;
+    text-align: right;
+  }
+  .pg--next span {
+    align-items: flex-end;
+  }
+  .pg :global(svg) {
+    flex: none;
+    color: var(--orange);
+  }
+  @media (max-width: 640px) {
+    .pager {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

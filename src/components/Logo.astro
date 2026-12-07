@@ -1,0 +1,33 @@
+---
+import LogoMark from './LogoMark.astro';
+import wordmark from '../assets/brand/wordmark.svg';
+interface Props {
+  href: string;
+  label: string;
+}
+const { href, label } = Astro.props;
+---
+
+<a class="logo" href={href} aria-label={label}>
+  <LogoMark size={36} />
+  <img class="wordmark" src={wordmark.src} width="150" height="17" alt="" />
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    text-decoration: none;
+  }
+  .wordmark {
+    width: 150px;
+    height: auto;
+  }
+  @media (max-width: 380px) {
+    .wordmark {
+      width: 124px;
+    }
+  }
+</style>

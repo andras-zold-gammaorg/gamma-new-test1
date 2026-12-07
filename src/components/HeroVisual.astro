@@ -1,0 +1,241 @@
+---
+import LogoMark from './LogoMark.astro';
+/**
+ * Home hero visual: the Gammaorg mark with a restrained "security" animation behind it –
+ * a slowly drifting node network (canvas), a soft pulsing glow, orbit rings and a periodic scan sweep.
+ * Paused when off-screen or in a background tab; static under prefers-reduced-motion.
+ */
+---
+
+<div class="hero-visual" aria-hidden="true">
+  <canvas class="net" data-net></canvas>
+  <div class="glow"></div>
+  <div class="ring ring--1"></div>
+  <div class="ring ring--2"></div>
+  <div class="scan"></div>
+  <div class="mark">
+    <LogoMark size={220} />
+  </div>
+</div>
+
+<style>
+  .hero-visual {
+    position: relative;
+    width: min(100%, 520px);
+    aspect-ratio: 1;
+    margin-inline: auto;
+    display: grid;
+    place-items: center;
+  }
+  .net {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
+    mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  }
+  .glow {
+    position: absolute;
+    inset: 22%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(235 77 33 / 0.45), rgb(235 77 33 / 0.08) 70%, transparent);
+    filter: blur(18px);
+    animation: pulse 5s ease-in-out infinite;
+  }
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgb(235 77 33 / 0.35);
+  }
+  .ring--1 {
+    inset: 18%;
+    border-style: dashed;
+    animation: spin 60s linear infinite;
+  }
+  .ring--2 {
+    inset: 8%;
+    border-color: rgb(255 255 255 / 0.1);
+    animation: spin 90s linear infinite reverse;
+  }
+  .ring--2::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--orange);
+    box-shadow: 0 0 12px var(--orange);
+  }
+  .mark {
+    position: relative;
+    width: 44%;
+    filter: drop-shadow(0 0 24px rgb(235 77 33 / 0.35));
+    animation: float 7s ease-in-out infinite;
+  }
+  .mark :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+  /* Scan sweep: a thin glowing line crossing the inner circle */
+  .scan {
+    position: absolute;
+    inset: 18%;
+    border-radius: 50%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .scan::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -10%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgb(255 140 100 / 0.9), transparent);
+    box-shadow: 0 0 14px 3px rgb(235 77 33 / 0.45);
+    opacity: 0;
+    animation: scan 7s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,
+    100% {
+      opacity: 0.75;
+      transform: scale(0.96);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes scan {
+    0%,
+    50% {
+      top: -5%;
+      opacity: 0;
+    }
+    55% {
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    90%,
+    100% {
+      top: 105%;
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .glow,
+    .ring,
+    .mark,
+    .scan {
+      animation: none !important;
+    }
+    .scan {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-net]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (canvas) {
+    const ctx = canvas.getContext('2d')!;
+    type Node = { x: number; y: number; vx: number; vy: number };
+    let w = 0,
+      h = 0,
+      nodes: Node[] = [],
+      raf = 0,
+      visible = true;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const resize = () => {
+      const r = canvas.getBoundingClientRect();
+      w = r.width;
+      h = r.height;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.round(Math.min(48, Math.max(22, (w * h) / 6500)));
+      nodes = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: (Math.random() - 0.5) * 0.22,
+      }));
+      draw();
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      const max = w * 0.22;
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i],
+            b = nodes[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < max) {
+            ctx.strokeStyle = `rgba(255,255,255,${0.16 * (1 - d / max)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+      nodes.forEach((n, i) => {
+        ctx.fillStyle = i % 7 === 0 ? 'rgba(235,77,33,0.9)' : 'rgba(255,255,255,0.55)';
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, i % 7 === 0 ? 2.4 : 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    };
+
+    const step = () => {
+      nodes.forEach((n) => {
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > w) n.vx *= -1;
+        if (n.y < 0 || n.y > h) n.vy *= -1;
+      });
+      draw();
+      raf = requestAnimationFrame(step);
+    };
+    const start = () => {
+      if (!reduce && visible && !raf && !document.hidden) raf = requestAnimationFrame(step);
+    };
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+
+    resize();
+    new ResizeObserver(() => resize()).observe(canvas);
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      visible ? start() : stop();
+    }).observe(canvas);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    start();
+  }
+</script>

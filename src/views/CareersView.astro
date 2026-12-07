@@ -1,0 +1,566 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import CircuitLines from '../components/CircuitLines.astro';
+import Slideshow from '../components/Slideshow.astro';
+import Timeline from '../components/Timeline.astro';
+import Avatar from '../components/Avatar.astro';
+import CvForm from '../components/CvForm.astro';
+import HrContact from '../components/HrContact.astro';
+import Icon from '../components/Icon.astro';
+import { alt, jobUrl, type Lang } from '../i18n/routes';
+import { useT } from '../i18n/ui';
+import { careersHero, projects, whyUs, offer, testimonials, process, cvBlock } from '../data/careers';
+import { getJobs } from '../data/jobs';
+
+import pMeeting from '../assets/photos/dsc-6036.jpg';
+import pLobby from '../assets/photos/dsc-5988.jpg';
+import pAward from '../assets/photos/1796213469738.jpg';
+import pTeam from '../assets/photos/image-2026-01-20-105010.jpg';
+import pLaptop from '../assets/photos/dsc-5912.jpg';
+import pKart from '../assets/photos/7.jpg';
+import pDesk from '../assets/photos/dsc-6054.jpg';
+import pWork from '../assets/photos/dsc-6056.jpg';
+import pScreen from '../assets/photos/dsc-6063.jpg';
+import pXmas from '../assets/photos/dsc-6150-1.jpg';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const hu = lang === 'hu';
+const hero = careersHero[lang];
+const jobs = getJobs(lang);
+
+const slides = hu
+  ? [
+      { src: pMeeting, alt: 'Gammaorg kollégák egy megbeszélésen az irodában' },
+      { src: pLobby, alt: 'A Gammaorg iroda bejárata a céglogóval' },
+      { src: pAward, alt: 'A Gammaorg Zrt. átveszi a Szerethető Munkahelyek oklevelet' },
+      { src: pTeam, alt: 'A Gammaorg csapata az irodában – rajzolt csoportkép' },
+      { src: pLaptop, alt: 'Kolléga laptopon dolgozik' },
+    ]
+  : [
+      { src: pMeeting, alt: 'Gammaorg colleagues in a meeting at the office' },
+      { src: pLobby, alt: 'Entrance of the Gammaorg office with the company logo' },
+      { src: pAward, alt: 'Gammaorg Zrt. receiving the Lovable Workplaces certificate' },
+      { src: pTeam, alt: 'The Gammaorg team at the office – drawn group portrait' },
+      { src: pLaptop, alt: 'A colleague working on a laptop' },
+    ];
+const gallery = hu
+  ? [
+      { src: pKart, alt: 'Csapatépítő gokartozás' },
+      { src: pScreen, alt: 'Kolléga a tárgyalóban' },
+      { src: pDesk, alt: 'Munka közben a Gammaorg irodában' },
+      { src: pWork, alt: 'Fejlesztő laptopon dolgozik' },
+      { src: pXmas, alt: 'Karácsonyfa-díszítés az irodában' },
+    ]
+  : [
+      { src: pKart, alt: 'Go-karting team-building event' },
+      { src: pScreen, alt: 'A colleague in the meeting room' },
+      { src: pDesk, alt: 'At work in the Gammaorg office' },
+      { src: pWork, alt: 'A developer working on a laptop' },
+      { src: pXmas, alt: 'Decorating the Christmas tree at the office' },
+    ];
+---
+
+<Base
+  lang={lang}
+  title={hu ? 'Karrier – IT security és fejlesztői állások Budapesten és Szegeden' : 'Careers – IT security and developer jobs in Budapest and Szeged'}
+  description={hu
+    ? 'Csatlakozz a Gammaorg csapatához Budapesten vagy Szegeden! Etikus hacker, penetration tester, malware analyst és fullstack fejlesztő pozíciók, versenyképes juttatásokkal.'
+    : 'Join the Gammaorg team in Budapest or Szeged! Ethical hacker, penetration tester, malware analyst and full-stack developer roles with competitive benefits.'}
+  alternates={alt('careers')}
+  current="careers"
+>
+  <!-- Bevezető -->
+  <section class="section intro glow-l" id="csatlakozz">
+    <CircuitLines position="br" width={300} />
+    <div class="wrap">
+      <h1 class="intro-title">{hero.title}</h1>
+      <div class="intro-grid">
+        <div class="prose intro-text" data-enter>
+          {hero.text.map((p) => <p>{p}</p>)}
+        </div>
+        <Slideshow images={slides} lang={lang} />
+      </div>
+      <div class="center intro-cta">
+        <a class="btn btn--lg" href="#cv">{t('nav.careers.cv')} <Icon name="arrow" class="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projektek -->
+  <section class="section section--tight" id="projektek" aria-labelledby="proj-title">
+    <div class="wrap">
+      <SectionTitle title={t('nav.careers.projects')} id="proj-title" />
+      <ul class="chips">
+        {projects[lang].map((p, i) => <li><span class="chip-n">{String(i + 1).padStart(2, '0')}</span>{p}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Miért jó nálunk -->
+  <section class="section glow-r" id="miert-mi" aria-labelledby="why-title">
+    <div class="wrap">
+      <SectionTitle title={t('nav.careers.why')} id="why-title" />
+      <ul class="why">
+        {
+          whyUs[lang].map((w) => (
+            <li class="card">
+              <h3>{w.title}</h3>
+              <p>{w.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Amit kínálunk -->
+  <section class="section" id="amit-kinalunk" aria-labelledby="offer-title">
+    <CircuitLines position="tl" width={260} />
+    <div class="wrap">
+      <SectionTitle title={t('nav.careers.offer')} id="offer-title" />
+      <p class="offer-intro">{offer[lang].intro}</p>
+      <ul class="offer">
+        {
+          offer[lang].items.map((o) => (
+            <li>
+              <span class="tick"><Icon name="check" size={18} /></span>
+              <div>
+                <h3>{o.title}</h3>
+                <p>{o.text}</p>
+                {o.list && (
+                  <ul class="list">
+                    {o.list.map((x) => (
+                      <li>{x}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="gallery" aria-label={hu ? 'Képek a csapatról' : 'Team photos'}>
+        {
+          gallery.map((g) => (
+            <li>
+              <Image src={g.src} alt={g.alt} widths={[280, 420, 560]} sizes="(max-width: 640px) 70vw, 240px" />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Vélemények -->
+  <section class="section glow-l" id="velemenyek" aria-labelledby="quote-title">
+    <div class="wrap">
+      <SectionTitle title={t('nav.careers.quotes')} id="quote-title" />
+      <ul class="quotes">
+        {
+          testimonials.map((q) => (
+            <li class="bubble">
+              <Avatar name={q.name} size={84} class="q-avatar" />
+              <span class="q-mark" aria-hidden="true">“</span>
+              <div class="q-head">
+                <p class="q-name">{q.name}</p>
+                {q.role && <p class="q-role">{q.role[lang]}</p>}
+              </div>
+              <blockquote>
+                <p>{q.text[lang]}</p>
+              </blockquote>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Kiválasztási folyamat -->
+  <section class="section" id="kivalasztas" aria-labelledby="proc-title">
+    <div class="wrap">
+      <SectionTitle title={t('nav.careers.process')} id="proc-title" />
+      <Timeline steps={process[lang]} lang={lang} />
+    </div>
+  </section>
+
+  <!-- Nyitott pozíciók -->
+  <section class="section glow-r" id="poziciok" aria-labelledby="jobs-title">
+    <div class="wrap">
+      <SectionTitle title={hu ? 'Nyitott pozícióink a Gammaorg csapatába' : 'Open positions at Gammaorg'} id="jobs-title" />
+      <div class="jobs" data-carousel>
+        <ul class="jobs-track" data-track>
+          {
+            jobs.map((j) => (
+              <li>
+                <a class="card card-link job" href={jobUrl(lang, j.slug)}>
+                  <h3>{j.title}</h3>
+                  <ul class="list">
+                    {j.summary.map((s) => (
+                      <li>{s}</li>
+                    ))}
+                  </ul>
+                  <span class="job-more">
+                    {t('common.readMore')} <Icon name="arrow" size={18} />
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="jobs-nav" data-nav hidden>
+          <button type="button" class="nav-btn" data-prev aria-label={t('common.prev')}><Icon name="arrow-left" /></button>
+          <button type="button" class="nav-btn" data-next aria-label={t('common.next')}><Icon name="arrow" /></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CV -->
+  <section class="section" id="cv" aria-labelledby="cv-title">
+    <CircuitLines position="tr" width={260} />
+    <div class="wrap">
+      <SectionTitle title={cvBlock[lang].title} id="cv-title" lead={cvBlock[lang].subtitle} />
+      <div class="prose cv-text wrap--narrow">
+        {cvBlock[lang].text.map((p) => <p>{p}</p>)}
+      </div>
+      <CvForm lang={lang} />
+    </div>
+  </section>
+
+  <!-- Kapcsolat -->
+  <section class="section glow-l" id="kapcsolat" aria-labelledby="hrc-title">
+    <div class="wrap">
+      <SectionTitle title={hu ? 'Kérdésed van? Lépj velünk kapcsolatba:' : 'Have a question? Get in touch:'} id="hrc-title" />
+      <HrContact lang={lang} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro-title {
+    max-width: 900px;
+    margin: 0 auto clamp(28px, 4vw, 48px);
+  }
+  .intro-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(24px, 4vw, 56px);
+    align-items: center;
+  }
+  .intro-text p {
+    font-size: 1.0625rem;
+  }
+  .intro-cta {
+    margin-top: 36px;
+  }
+  .chips {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .chips li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 72px;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: rgb(255 255 255 / 0.03);
+    font-weight: 500;
+    text-align: left;
+    hyphens: manual;
+  }
+  .chip-n {
+    color: var(--orange);
+    font-weight: 700;
+    font-size: 1.125rem;
+  }
+  .why {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .why li {
+    transition:
+      transform 0.25s var(--ease),
+      border-color 0.25s;
+  }
+  .why li:hover {
+    transform: translateY(-2px);
+    border-color: rgb(235 77 33 / 0.5);
+  }
+  .why h3 {
+    text-align: left;
+    color: var(--orange);
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+  .why p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+  }
+  .offer-intro {
+    max-width: 900px;
+    margin: 0 auto 36px;
+    color: var(--text-muted);
+  }
+  .offer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 40px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .offer > li {
+    display: flex;
+    gap: 16px;
+  }
+  .tick {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--orange-btn);
+    color: var(--white);
+  }
+  .offer h3 {
+    margin: 4px 0 6px;
+    text-align: left;
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+  .offer p {
+    margin: 0 0 6px;
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+  }
+  .offer .list li {
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+  }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    margin: clamp(36px, 5vw, 56px) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gallery li {
+    aspect-ratio: 1;
+    border-radius: var(--radius);
+    overflow: hidden;
+    outline: 1px solid var(--line);
+  }
+  .gallery img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s var(--ease);
+  }
+  .gallery li:hover img {
+    transform: scale(1.03);
+  }
+  .quotes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 56px 24px;
+    margin: 0;
+    padding: 30px 0 0;
+    list-style: none;
+    align-items: start;
+  }
+  .bubble {
+    position: relative;
+    padding: 18px 26px 24px;
+    border: 1px solid var(--line-strong);
+    border-radius: 22px;
+    background: linear-gradient(180deg, var(--navy-3), var(--navy-2));
+  }
+  .bubble :global(.q-avatar) {
+    position: absolute;
+    top: -30px;
+    left: -12px;
+  }
+  .q-mark {
+    position: absolute;
+    top: -8px;
+    left: 82px;
+    color: var(--orange);
+    font-size: 5rem;
+    font-weight: 700;
+    line-height: 1;
+    font-family: Georgia, serif;
+  }
+  .q-head {
+    min-height: 60px;
+    padding-left: 104px;
+  }
+  .q-name {
+    margin: 0;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--orange);
+    text-underline-offset: 4px;
+    text-align: left;
+  }
+  .q-role {
+    margin: 0;
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    text-align: left;
+  }
+  blockquote {
+    margin: 12px 0 0;
+  }
+  blockquote p {
+    margin: 0;
+    line-height: 1.7;
+    color: rgb(255 255 255 / 0.86);
+    font-size: 0.9375rem;
+  }
+  .jobs-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(300px, calc((100% - 2 * 20px) / 3));
+    gap: 20px;
+    margin: 0;
+    padding: 4px 2px 12px;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+  .jobs-track > li {
+    scroll-snap-align: start;
+    display: flex;
+  }
+  .job {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    color: var(--white);
+  }
+  .job h3 {
+    text-align: left;
+    font-size: 1.375rem;
+    font-weight: 700;
+  }
+  .job .list li {
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+  }
+  .job-more {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-end;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 16px;
+    color: var(--orange);
+    font-weight: 500;
+  }
+  .job:hover .job-more :global(svg) {
+    transform: translateX(3px);
+  }
+  .job-more :global(svg) {
+    transition: transform 0.2s var(--ease);
+  }
+  .jobs-nav {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .jobs-nav[hidden] {
+    display: none;
+  }
+  .nav-btn {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: none;
+    color: var(--white);
+    cursor: pointer;
+  }
+  .nav-btn:hover {
+    border-color: var(--orange);
+    background: rgb(235 77 33 / 0.12);
+  }
+  .cv-text {
+    margin: -12px auto 32px;
+  }
+  @media (max-width: 960px) {
+    .chips,
+    .why {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .gallery {
+      grid-template-columns: repeat(5, 220px);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 8px;
+    }
+    .gallery li {
+      scroll-snap-align: start;
+    }
+  }
+  @media (max-width: 860px) {
+    .intro-grid,
+    .offer {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 600px) {
+    .chips,
+    .why {
+      grid-template-columns: 1fr;
+    }
+    .quotes {
+      grid-template-columns: 1fr;
+    }
+    .bubble :global(.q-avatar) {
+      left: 8px;
+    }
+    .jobs-track {
+      grid-auto-columns: 86%;
+    }
+    .gallery {
+      grid-template-columns: repeat(5, 70vw);
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const nav = root.querySelector<HTMLElement>('[data-nav]')!;
+    const update = () => (nav.hidden = track.scrollWidth <= track.clientWidth + 4);
+    const step = () => (track.firstElementChild as HTMLElement | null)?.offsetWidth ?? 300;
+    root.querySelector('[data-prev]')!.addEventListener('click', () => track.scrollBy({ left: -step() - 20, behavior: 'smooth' }));
+    root.querySelector('[data-next]')!.addEventListener('click', () => track.scrollBy({ left: step() + 20, behavior: 'smooth' }));
+    new ResizeObserver(update).observe(track);
+    update();
+  });
+</script>

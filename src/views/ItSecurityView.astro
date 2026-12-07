@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CircuitLines from '../components/CircuitLines.astro';
+import Icon from '../components/Icon.astro';
+import { alt, routes, serviceUrl, type Lang } from '../i18n/routes';
+import { useT } from '../i18n/ui';
+import { getServices } from '../data/services';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const hu = lang === 'hu';
+const services = getServices(lang);
+---
+
+<Base
+  lang={lang}
+  title={hu ? 'IT Security szolgáltatások – penetrációs tesztelés, etikus hackelés' : 'IT security services – penetration testing, ethical hacking'}
+  description={hu
+    ? 'Sérülékenységvizsgálat, penetrációs tesztelés, etikus hackelés és IT biztonsági tanácsadás: 15 IT security szolgáltatásunk a vállalati rendszerek, hálózatok és adatok védelméért.'
+    : 'Vulnerability assessment, penetration testing, ethical hacking and IT security consulting: our 15 IT security services protecting corporate systems, networks and data.'}
+  keywords={hu
+    ? 'IT security, sérülékenységvizsgálat, penetrációs tesztelés, etikus hackelés, IT biztonsági tanácsadás, Red Teaming, webalkalmazás biztonsági tesztelés'
+    : 'IT security, vulnerability assessment, penetration testing, ethical hacking, IT security consulting, red teaming'}
+  alternates={alt('itsec')}
+  current="services"
+>
+  <PageHero
+    title="IT Security"
+    crumbs={[{ label: t('nav.services'), href: routes.services[lang] }, { label: 'IT Security' }]}
+    lead={hu
+      ? 'A Gammaorg IT security szolgáltatásaival segít a vállalatok informatikai rendszereinek, hálózatainak és adatainak védelmében. Sérülékenységvizsgálattal, penetrációs teszteléssel, etikus hackeléssel és információbiztonsági tanácsadással tárjuk fel a kockázatokat, és támogatjuk a biztonságosabb IT-környezet kialakítását.'
+      : 'With its IT security services, Gammaorg helps protect companies’ IT systems, networks and data. Through vulnerability assessment, penetration testing, ethical hacking and information security consulting, we uncover risks and support building a more secure IT environment.'}
+  />
+
+  <section class="section section--tight" aria-label={hu ? 'IT Security szolgáltatások' : 'IT security services'}>
+    <CircuitLines position="br" width={280} />
+    <div class="wrap">
+      <ul class="svc">
+        {
+          services.map((s) => (
+            <li>
+              <a class="svc-btn" href={serviceUrl(lang, s.slug)}>
+                <span>{s.title}</span>
+                <Icon name="arrow" size={18} class="arrow" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="center more">
+        <a class="btn btn--lg" href={routes.quote[lang]}>{t('nav.quote')} <Icon name="arrow" class="arrow" /></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .svc {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .svc li {
+    flex: 1 1 280px;
+    max-width: 400px;
+    display: flex;
+  }
+  .svc-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 64px;
+    padding: 14px 20px;
+    border: 1.5px solid rgb(235 77 33 / 0.6);
+    border-radius: 12px;
+    background: var(--orange-btn);
+    color: var(--white);
+    font-weight: 500;
+    line-height: 1.35;
+    text-decoration: none;
+    transition:
+      transform 0.2s var(--ease),
+      background-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .svc-btn span {
+    text-align: left;
+  }
+  .svc-btn :global(.arrow) {
+    flex: none;
+    transition: transform 0.2s var(--ease);
+  }
+  .svc-btn:hover {
+    background: var(--orange-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgb(235 77 33 / 0.3);
+  }
+  .svc-btn:hover :global(.arrow) {
+    transform: translateX(3px);
+  }
+  .more {
+    margin-top: 48px;
+  }
+</style>

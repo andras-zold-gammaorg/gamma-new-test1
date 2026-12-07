@@ -1,0 +1,70 @@
+---
+/** Decorative circuit-board traces (moodboard motif). Purely visual. */
+interface Props {
+  position?: 'tl' | 'tr' | 'bl' | 'br';
+  width?: number;
+}
+const { position = 'tl', width = 280 } = Astro.props;
+---
+
+<svg
+  class:list={['circuit', `circuit--${position}`]}
+  width={width}
+  viewBox="0 0 280 120"
+  fill="none"
+  aria-hidden="true"
+  focusable="false"
+>
+  <g stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+    <path d="M0 18h96l18 18h70"></path>
+    <path d="M0 34h70l18 18h44l14-14h46"></path>
+    <path d="M0 50h52l20 20h96"></path>
+    <path d="M0 66h36l24 24h52"></path>
+    <path d="M0 82h22l26 26h18"></path>
+    <path d="M0 98h12"></path>
+  </g>
+  <g fill="currentColor">
+    <circle cx="186" cy="36" r="3.2"></circle>
+    <circle cx="194" cy="38" r="0"></circle>
+    <circle cx="240" cy="38" r="3.2"></circle>
+    <circle cx="170" cy="70" r="3.2"></circle>
+    <circle cx="114" cy="90" r="3.2"></circle>
+    <circle cx="68" cy="108" r="3.2"></circle>
+    <circle cx="14" cy="98" r="3.2"></circle>
+  </g>
+</svg>
+
+<style>
+  .circuit {
+    position: absolute;
+    z-index: -1;
+    color: rgb(255 255 255 / 0.32);
+    pointer-events: none;
+    max-width: 45vw;
+    height: auto;
+  }
+  .circuit--tl {
+    top: 24px;
+    left: 0;
+  }
+  .circuit--tr {
+    top: 24px;
+    right: 0;
+    transform: scaleX(-1);
+  }
+  .circuit--bl {
+    bottom: 24px;
+    left: 0;
+    transform: scaleY(-1);
+  }
+  .circuit--br {
+    bottom: 24px;
+    right: 0;
+    transform: scale(-1, -1);
+  }
+  @media (max-width: 700px) {
+    .circuit {
+      opacity: 0.55;
+    }
+  }
+</style>
